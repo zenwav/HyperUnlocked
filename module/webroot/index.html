@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!--
+# Copyright (C) 2025-2026 ukriu (Contact: contact@ukriu.com)
+# Read LICENSE_NOTICE.txt for further info.
+-->
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>HyperUnlocked</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body onload="initWebUI()">
+    <main>
+        <section class="header card" onclick="handleTitleClick()">
+            <h1 class="title">HyperUnlocked</h1>
+            <p class="subtitle" id="headerSubtitle">Loading module version...</p>
+        </section>
+
+        <section class="card">
+            <h2>Extra QS Tiles</h2>
+            <div class="button-group">
+                <button class="btn-danger" onclick="executeShell('sh webui.sh extra_tiles all')">Add ALL additional QS tiles</button>
+                <button class="btn-tonal" onclick="executeShell('sh webui.sh extra_tiles custom mictoggle')">Add Mic Toggle tile</button>
+                <button class="btn-tonal" onclick="executeShell('sh webui.sh extra_tiles custom cameratoggle')">Add Camera Toggle tile</button>
+                <button class="btn-tonal" onclick="executeShell('sh webui.sh extra_tiles custom reduce_brightness')">Add Extra Dim tile</button>
+                <button class="btn-tonal" onclick="executeShell('sh webui.sh extra_tiles custom saver')">Add Data Saver tile</button>
+                <button class="btn-tonal" onclick="executeShell('sh webui.sh extra_tiles custom taplus_tile')">Add taplus tile</button>
+            </div>
+            <p class="hint">Some of these will only work in global versions, CN needs testing.</p>
+        </section>
+
+        <section class="card">
+            <h2>Terminal</h2>
+            <div id="terminalOutput" class="terminal"></div>
+            <h3>Debug</h3>
+            <div class="button-group">
+                <button class="btn-tonal" onclick="executeShell('sh webui.sh status')">Show current status</button>
+                <button class="btn-danger" onclick="clearTerminal()">Clear terminal view</button>
+            </div>
+        </section>
+    </main>
+
+    <div id="warningModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="warningModalTitle"
+        aria-describedby="warningModalDescription">
+        <div class="modal card">
+            <h3 id="warningModalTitle" class="modal-title">Warning</h3>
+            <p id="warningModalDescription" class="modal-description"></p>
+            <div class="button-group modal-actions">
+                <button class="btn-tonal" onclick="closeWarningModal(false)">Cancel</button>
+                <button class="btn-primary" onclick="closeWarningModal(true)">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="index.js"></script>
+</body>
+
+</html>
