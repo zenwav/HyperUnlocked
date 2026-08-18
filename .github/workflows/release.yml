@@ -64,6 +64,7 @@ jobs:
           cd ./overlay
           export LD_LIBRARY_PATH=../tools:$LD_LIBRARY_PATH
           export PATH=../tools:$PATH
+          chmod +x ../tools/aapt ../tools/zipalign
           for folder in ./*; do
               [ -d "$folder" ] || continue
               FOLDER_NAME=$(basename "$folder")
