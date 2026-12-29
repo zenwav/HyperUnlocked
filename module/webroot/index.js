@@ -6,6 +6,24 @@ import { exec, toast } from './assets/kernelsu.js';
 const MODULE_DIR = '/data/adb/modules/HyperUnlocked';
 const SHELL_PATH = '/data/adb/ap/bin:/data/adb/ksu/bin:/data/adb/magisk:$PATH';
 
+const COMMAND_WARNINGS = [
+    {
+        pattern: /^sh\s+webui\.sh\s+set\s+leica\s+true$/,
+        title: 'Warning',
+        description: 'LEICA Camera Spoof requires Camera v6.4 and above and WILL clear Camera app data (photos in Gallery are not affected).\nOn non-Leica models it enables Leica Edition UI styling and LCC watermark frames (not full Leica branding), or pairs with Vector/LSPosed modules.\nKnown upstream issue (#53): Camera can crash when switching to Video mode on some devices; if Camera still has problems after turning it off, reboot your phone.\nContinue?',
+    },
+    {
+        pattern: /^reboot$/,
+        title: 'Warning',
+        description: 'Your device WILL reboot.',
+    },
+    {
+        pattern: /^sh\s+webui\.sh\s+soft_restart$/,
+        title: 'Info',
+        description: 'This will restart Camera, SystemUI, and Launcher so prop changes take effect without a full reboot.',
+    },
+];
+
 const state = {
     status: {},
     warningResolver: null,
@@ -96,6 +114,16 @@ function parseStatus(stdout = '') {
     return parsed;
 }
 
+function isTrue(value) {
+    return String(value).toLowerCase() === 'true';
+}
+
+function getEffectiveStatusValue(status, key) {
+    const pendingKey = `pending.${key}`;
+    if (Object.prototype.hasOwnProperty.call(status, pendingKey)) return status[pendingKey];
+    return status[`current.${key}`];
+}
+
 function updateSubtitleFromStatus(status) {
     const subtitle = document.getElementById('headerSubtitle');
     if (!subtitle) return;
@@ -108,17 +136,39 @@ function updateSubtitleFromStatus(status) {
     else subtitle.textContent = 'Version unavailable';
 }
 
+function setPendingWarningVisible(visible) {
+    const warning = document.getElementById('pendingWarning');
+    if (!warning) return;
+    warning.classList.toggle('hidden', !visible);
+}
+
+function syncControlsFromStatus(status) {
+    const leicaToggle = document.getElementById('leicaToggle');
+    if (leicaToggle) leicaToggle.checked = isTrue(getEffectiveStatusValue(status, 'leica'));
+}
+
 async function refreshStatus({ silent = true } = {}) {
     const result = await runShellCommand('sh webui.sh status', { silent });
     if (!result || typeof result.stdout !== 'string') return result;
 
     state.status = parseStatus(result.stdout);
     updateSubtitleFromStatus(state.status);
+    setPendingWarningVisible(isTrue(state.status['pending.config']));
+    syncControlsFromStatus(state.status);
     return result;
+}
+
+function shouldAutoRefreshStatus(command) {
+    return /^sh\s+webui\.sh\s+(set|apply|clear)\b/.test(normalizeCommand(command));
 }
 
 function isStatusCommand(command) {
     return /^sh\s+webui\.sh\s+status\b/.test(normalizeCommand(command));
+}
+
+function getCommandWarning(command) {
+    const normalized = normalizeCommand(command);
+    return COMMAND_WARNINGS.find((rule) => rule.pattern.test(normalized));
 }
 
 function ensureWarningModalClosed() {
@@ -172,12 +222,30 @@ function setupWarningModalInteractions() {
     });
 }
 
-async function executeShell(command) {
+async function executeShell(command, options = {}) {
+    const { source = null } = options || {};
+    const warning = getCommandWarning(command);
+
+    if (warning) {
+        const confirmed = await showWarningModal(warning);
+        if (!confirmed) {
+            if (source && source.type === 'checkbox') source.checked = !source.checked;
+            return { errno: 130, stdout: '', stderr: 'Cancelled by user' };
+        }
+    }
+
     const result = await runShellCommand(command, { silent: false });
 
     if (isStatusCommand(command) && typeof result.stdout === 'string') {
         state.status = parseStatus(result.stdout);
         updateSubtitleFromStatus(state.status);
+        setPendingWarningVisible(isTrue(state.status['pending.config']));
+        syncControlsFromStatus(state.status);
+        return result;
+    }
+
+    if (shouldAutoRefreshStatus(command)) {
+        await refreshStatus({ silent: true });
     }
 
     return result;

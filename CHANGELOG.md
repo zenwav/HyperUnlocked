@@ -4,6 +4,15 @@ A Magisk/KernelSU/APatch module to unlock high-end features on all Xiaomi device
 ---
 
 # Changelog:
+### v2.2.3
+- Stripped fork scope to working extra QS tiles and `overlay/cc-icons` (no XML `device_features`, blur/texture, `deviceLevelList`/computility, AOD, or Dynamic Island overrides).
+- Fix `add_qs_tiles` in `module/utils.sh` to match whole tile names instead of substrings so `batterysaver` no longer hides `saver`, and guard against empty/`null` `sysui_qs_tiles` and leading `edit`.
+- Remove non-working Global/India tiles (`custom_GMS`, `taplus_tile`, `InvisibleModeTileService`) from both `all` and default tile lists, and remove the `Add taplus tile` button from WebUI.
+- Port upstream MIUI install check (`ro.miui.ui.version.code`) from commit `340b031` into `check_supported`.
+- Add optional **Leica Camera Spoof** toggle in WebUI (**OFF by default**; applies upstream's `ro.theme_customize=LCC`, `ro.theme_leica=true`, `camera.debug.safe.check.disable=true`, clears Camera app data on enable with confirmation warning, and adds **Soft Restart** / staged config / reboot controls).
+- Add `tile_host_edited_by_user=0` guard in `add_qs_tiles`, add upstream issue `#53` Video-crash warnings, clarify Leica UI styling vs full branding wording, and enforce LF line endings under `module/**` via `.gitattributes`.
+- Refresh `README.md`, `module/module.prop` description, and document that Control Center tiles must be customized by hand once before module tile changes take effect.
+
 ### v2.2.2
 - Add blur to freeform window switching.
 - Add a toggle for Dynamic Island (`HyperOS 3+`).

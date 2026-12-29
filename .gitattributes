@@ -1,0 +1,8 @@
+module/** text=auto eol=lf
+module/**/*.apk binary -eol
+module/**/*.jar binary -eol
+module/**/*.so binary -eol
+module/**/*.png binary -eol
+module/**/*.webp binary -eol
+module/**/*.zip binary -eol
+module/**/*.pk8 binary -eol
